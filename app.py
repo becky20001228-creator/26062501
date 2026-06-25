@@ -104,7 +104,15 @@ def load_excel(uploaded_file):
     data = uploaded_file.getvalue()
     if suffix.endswith(".csv"):
         return pd.read_csv(BytesIO(data))
-    return pd.read_excel(BytesIO(data), sheet_name=0)
+    if suffix.endswith(".xlsx") or suffix.endswith(".xls"):
+        try:
+            return pd.read_excel(BytesIO(data), sheet_name=0, engine="openpyxl")
+        except ImportError as exc:
+            raise ImportError(
+                "엑셀 파일을 읽기 위해 필요한 `openpyxl` 패키지가 설치되어 있지 않습니다. "
+                "requirements.txt를 다시 배포한 뒤 Streamlit Cloud에서 재빌드해 주세요."
+            ) from exc
+    raise ValueError("지원하지 않는 파일 형식입니다. xlsx, xls, csv만 업로드해 주세요.")
 
 
 def apply_filters(df):
